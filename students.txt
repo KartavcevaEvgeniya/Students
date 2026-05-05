@@ -1,0 +1,152 @@
+#include <iostream>
+#include <cstring>
+using namespace std;
+typedef unsigned int uint; //unsigned int = unit
+typedef unsigned short ushort; //unsigned short = ushort
+
+struct Date
+{
+    ushort day;
+    ushort month;
+    ushort year;
+};
+
+struct Student
+{
+    char* name;
+    Date birthdayData;
+    uint id;
+    float average;
+};
+
+//Fanctions
+//створення студента
+Student createStudent()
+{
+    Student s{};
+    static uint id = 1;
+    s.id = id++;
+    const int N = 20;
+    char n[N];
+    cout << "Enter name: ";
+    cin.getline(n, N);
+    s.name = new char[strlen(n)+1];
+    strcpy(s.name, n);
+    
+    cout << "Enter average: ";
+    cin >> s.average;
+    
+    cout << "BirthdayData (year month day): ";
+    cin>>s.birthdayData.year;
+    cin>>s.birthdayData.month;
+    cin>>s.birthdayData.day;
+    
+    cin.ignore();
+    return s;
+}
+
+//відображення студента 
+void showStudent(Student& s)
+{
+    cout << s.id << '\t';
+    cout << s.name << '\t';
+    cout << s.average << '\t';
+    cout << s.birthdayData.day << '.'<< s.birthdayData.month<< '.';
+    cout << s.birthdayData.year << endl;
+}
+
+void clearNames(Student* students, uint size)
+{
+    for(uint i=0; i< size; i++)
+    {
+        delete[] students[i].name;
+    }
+}
+void clear(Student* students, uint size)
+{
+    clearNames(students, size);
+    delete[] students;
+}
+
+//Видалення студента
+void deleteStudentById(Student* students, uint& size, uint id)
+{
+    int index = 1;
+    for (uint i = 0; i < size; i++)
+    {
+        if (students[i].id == id)
+        {
+            index = i;
+            break;
+        }
+    }
+    delete[] students[index].name;
+
+    for (uint i = index; i < size - 1; i++)
+    {
+        students[i] = students[i + 1];
+    }
+    size--;
+
+    cout << "Student deleted successfully!\n";
+}
+
+//Додавання студента
+void addStudent(Student*& students, uint& size)
+{
+    Student* newArr = new Student[size + 1];
+    for (uint i = 0; i < size; i++)
+    {
+        newArr[i] = students[i];
+    }
+    newArr[size] = createStudent();
+
+    delete[] students;
+    
+    students = newArr;
+    size++;
+
+    cout << "Student added successfully!\n";
+}
+
+int main()
+{
+    
+    uint size;
+    cout << "Enter size: ";
+    cin >> size;
+    cin.ignore();
+    
+    Student* students = new Student[size];
+    
+    for(uint i=0; i< size; i++)
+    {
+        students[i] = createStudent();
+    }
+    for(uint i=0; i< size; i++)
+    {
+       showStudent(students[i]); 
+    }
+    
+    //Видалення студента
+    uint deleteId;
+    cout << "Enter ID to delete: ";
+    cin >> deleteId;
+    cin.ignore();
+    deleteStudentById(students, size, deleteId);
+    cout << "\nAfter deletion:\n";
+    for(uint i = 0; i < size; i++)
+    {
+        showStudent(students[i]);
+    }
+    
+    addStudent(students, size);
+    cout << "\nAfter adding:\n";
+    for(uint i = 0; i < size; i++)
+    {
+        showStudent(students[i]);
+    }
+    
+    clear(students, size);
+    return 0;
+}
